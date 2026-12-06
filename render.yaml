@@ -1,0 +1,33 @@
+databases:
+  - name: mindstack-db
+    plan: free
+    databaseName: mindstack
+    user: mindstack
+
+services:
+  - type: web
+    name: mindstack
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mindstack-db
+          property: connectionString
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: AI_PROVIDER
+        value: auto
+      - key: EMBEDDING_PROVIDER
+        value: auto
+      - key: GEMINI_API_KEY
+        value: ""
+      - key: OPENAI_API_KEY
+        value: ""
+      - key: ANTHROPIC_API_KEY
+        value: ""

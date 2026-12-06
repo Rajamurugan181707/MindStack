@@ -1,0 +1,51 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: mindstack-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mindstack
+      POSTGRES_PASSWORD: mindstack_password
+      POSTGRES_DB: mindstack
+    ports:
+      - "5432:5432"
+    volumes:
+      - mindstack_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mindstack -d mindstack"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mindstack-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://mindstack:mindstack_password@postgres:5432/mindstack
+      FRONTEND_ORIGIN: http://localhost:5173
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-mindstack-docker-secret-change-in-prod}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mindstack-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  mindstack_pgdata:

@@ -1,0 +1,52 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #08090c;
+    color: #f4f4f5;
+  }
+
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0a0c11;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #232838;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #343c54;
+  }
+}
+
+@layer components {
+  .ms-card {
+    @apply bg-[#10131B] border border-white/[0.07] rounded-xl shadow-card transition-colors duration-150;
+  }
+  .ms-card-interactive {
+    @apply bg-[#10131B] border border-white/[0.07] rounded-xl shadow-card hover:border-white/[0.14] hover:bg-[#131722] transition-all duration-150;
+  }
+  .ms-input {
+    @apply w-full bg-[#0B0D13] border border-white/[0.09] rounded-lg px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-indigo-500/70 focus:ring-2 focus:ring-indigo-500/20 transition-all;
+  }
+  .ms-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-500 hover:bg-indigo-400 active:bg-indigo-600 text-white font-medium text-sm px-4 py-2 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .ms-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] text-zinc-200 font-medium text-sm px-3.5 py-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .ms-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg hover:bg-white/[0.06] text-zinc-400 hover:text-zinc-100 font-medium text-sm px-3 py-1.5 transition-colors;
+  }
+}
