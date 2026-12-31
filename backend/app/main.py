@@ -70,7 +70,9 @@ if static_path.is_dir() and (static_path / "index.html").is_file():
     def serve_spa(full_path: str):
         if full_path.startswith("api/") or full_path == "api":
             raise HTTPException(status_code=404, detail="API route not found")
-        candidate = static_path / full_path
-        if full_path and candidate.is_file():
+        root = static_path.resolve()
+        candidate = (root / full_path).resolve()
+        # ".." in the address must never reach files outside the built site.
+        if full_path and candidate.is_relative_to(root) and candidate.is_file():
             return FileResponse(str(candidate))
         return FileResponse(str(static_path / "index.html"))
