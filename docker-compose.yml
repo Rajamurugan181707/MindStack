@@ -29,7 +29,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://mindstack:mindstack_password@postgres:5432/mindstack
       FRONTEND_ORIGIN: http://localhost:5173
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-mindstack-docker-secret-change-in-prod}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

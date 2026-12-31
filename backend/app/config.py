@@ -1,4 +1,7 @@
+import secrets
 from functools import lru_cache
+
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -8,7 +11,7 @@ class Settings(BaseSettings):
     frontend_origin: str = "http://localhost:5173"
 
     # Security
-    jwt_secret_key: str = "mindstack-dev-secret-change-in-production-9f8e7d6c5b4a"
+    jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60 * 24 * 7  # 7 days
 
@@ -35,7 +38,16 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        validate_default=True,
     )
+
+    @field_validator("jwt_secret_key", mode="after")
+    @classmethod
+    def private_secret(cls, value: str) -> str:
+        # Unset, or a placeholder anyone can read in this repository: use a random key. Logins reset on restart.
+        public = ("", "change-this-to-a-strong-random-secret-in-production", "mindstack-docker-secret-change-in-prod",
+                  "mindstack-dev-secret-change-in-production-9f8e7d6c5b4a")
+        return secrets.token_urlsafe(48) if value in public else value
 
     @property
     def max_upload_bytes(self) -> int:
