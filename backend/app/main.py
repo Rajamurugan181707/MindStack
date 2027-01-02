@@ -66,13 +66,16 @@ if static_path.is_dir() and (static_path / "index.html").is_file():
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
+    root_real = os.path.realpath(static_path)
+    root_prefix = root_real + os.sep
+
     @app.get("/{full_path:path}", include_in_schema=False)
     def serve_spa(full_path: str):
         if full_path.startswith("api/") or full_path == "api":
             raise HTTPException(status_code=404, detail="API route not found")
-        root = static_path.resolve()
-        candidate = (root / full_path).resolve()
-        # ".." in the address must never reach files outside the built site.
-        if full_path and candidate.is_relative_to(root) and candidate.is_file():
-            return FileResponse(str(candidate))
-        return FileResponse(str(static_path / "index.html"))
+        if full_path:
+            candidate = os.path.realpath(os.path.join(root_real, full_path))
+            # ".." in the address must never reach files outside the built site.
+            if candidate.startswith(root_prefix) and os.path.isfile(candidate):
+                return FileResponse(candidate)
+        return FileResponse(os.path.join(root_real, "index.html"))
